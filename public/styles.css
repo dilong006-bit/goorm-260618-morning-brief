@@ -1,0 +1,507 @@
+/* =====================================================================
+   디자인 토큰 (명세 6.2) — 시맨틱 색/타입스케일/간격/반경/모션
+   하드코딩 hex 금지, 다크모드 자동 대응
+   ===================================================================== */
+:root {
+  /* 색 (라이트) */
+  --surface: #f6f7fb;
+  --surface-2: #ffffff;
+  --surface-3: #eef0f6;
+  --on-surface: #14161c;
+  --on-surface-2: #3a3f4b;
+  --muted: #6b7280;
+  --border: #e3e6ee;
+  --primary: #4f46e5; /* 인디고 — 강조색 1개만 */
+  --primary-ink: #ffffff;
+  --primary-soft: #eceafe;
+  --error: #c0362c;
+  --error-soft: #fdecea;
+  --shadow: 0 1px 2px rgba(20, 22, 28, 0.06), 0 8px 24px rgba(20, 22, 28, 0.06);
+
+  /* 타입 스케일 */
+  --t-display: 32px;
+  --t-title: 20px;
+  --t-body: 15px;
+  --t-label: 12px;
+
+  /* 간격 (8px 그리드) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s6: 24px;
+  --s8: 32px;
+
+  /* 반경 */
+  --r-card: 18px;
+  --r-control: 11px;
+
+  /* 모션 */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 220ms;
+}
+
+/* 다크모드 자동 대응 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #0d0f14;
+    --surface-2: #161922;
+    --surface-3: #1d2230;
+    --on-surface: #f2f4f8;
+    --on-surface-2: #c4c9d4;
+    --muted: #8b93a3;
+    --border: #262c3a;
+    --primary: #7c83ff;
+    --primary-ink: #0d0f14;
+    --primary-soft: #1f2540;
+    --error: #ff6b5e;
+    --error-soft: #2a1614;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo",
+    "Malgun Gothic", "Noto Sans KR", sans-serif;
+  background: var(--surface);
+  color: var(--on-surface);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 숫자 정렬 흔들림 방지 */
+.num,
+.card__value,
+.fx-row__val,
+.weather__temp {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 접근성 유틸 */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: absolute;
+  left: var(--s4);
+  top: -48px;
+  background: var(--primary);
+  color: var(--primary-ink);
+  padding: var(--s2) var(--s4);
+  border-radius: var(--r-control);
+  z-index: 100;
+  transition: top var(--dur) var(--ease);
+}
+.skip-link:focus {
+  top: var(--s4);
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* =====================================================================
+   레이아웃
+   ===================================================================== */
+.app {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--s6) var(--s4) var(--s8);
+}
+
+/* ── 헤더 ──────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  margin-bottom: var(--s6);
+  flex-wrap: wrap;
+}
+.header__context {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+}
+.header__icon {
+  font-size: 28px;
+  line-height: 1;
+}
+.header__date {
+  font-size: var(--t-title);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.header__sub {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--muted);
+  font-size: var(--t-body);
+  flex-wrap: wrap;
+}
+.city-input {
+  font: inherit;
+  color: var(--on-surface);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  padding: 4px var(--s3);
+  width: 8.5em;
+  transition: border-color var(--dur) var(--ease);
+}
+.city-input:hover {
+  border-color: var(--muted);
+}
+.header__app {
+  color: var(--muted);
+}
+
+/* ── 버튼 ──────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+  padding: var(--s3) var(--s4);
+  cursor: pointer;
+  transition: transform var(--dur) var(--ease), background var(--dur) var(--ease),
+    opacity var(--dur) var(--ease);
+  white-space: nowrap;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn--primary {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+.btn--primary:hover {
+  background: color-mix(in srgb, var(--primary) 88%, black);
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--primary);
+  border-color: var(--border);
+}
+.btn--ghost:hover {
+  background: var(--primary-soft);
+}
+.btn[disabled] {
+  opacity: 0.55;
+  cursor: progress;
+}
+.btn__icon {
+  font-size: 1.05em;
+  display: inline-block;
+}
+.btn.is-loading .btn__icon {
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── 에러 배너 ─────────────────────────────────────── */
+.error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  background: var(--error-soft);
+  color: var(--error);
+  border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+  border-radius: var(--r-control);
+  padding: var(--s3) var(--s4);
+  margin-bottom: var(--s4);
+  font-weight: 500;
+}
+.error-banner[hidden] {
+  display: none;
+}
+
+/* ── 히어로 (AI 브리핑) ────────────────────────────── */
+.hero {
+  position: relative;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--r-card);
+  padding: var(--s6);
+  margin-bottom: var(--s6);
+  box-shadow: var(--shadow);
+  animation: enter var(--dur) var(--ease) both;
+}
+.hero__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+.badge {
+  display: inline-block;
+  font-size: var(--t-label);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 4px var(--s2);
+  border-radius: 999px;
+}
+.hero__updated {
+  font-size: var(--t-label);
+  color: var(--muted);
+}
+.hero__body {
+  font-size: clamp(18px, 2.4vw, var(--t-display));
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--on-surface);
+}
+.hero__body p + p {
+  margin-top: var(--s3);
+}
+
+/* ── 카드 3개 ──────────────────────────────────────── */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s4);
+}
+@media (max-width: 760px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+.card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  padding: var(--s4);
+  box-shadow: var(--shadow);
+  min-height: 150px;
+  animation: enter var(--dur) var(--ease) both;
+}
+/* 카드 stagger */
+.card:nth-child(1) { animation-delay: 40ms; }
+.card:nth-child(2) { animation-delay: 80ms; }
+.card:nth-child(3) { animation-delay: 120ms; }
+
+.card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--border);
+}
+.card__icon {
+  font-size: 20px;
+}
+.card__title {
+  font-size: var(--t-body);
+  font-weight: 700;
+}
+.card__sub {
+  font-size: var(--t-label);
+  font-weight: 500;
+  color: var(--muted);
+}
+.card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+/* 날씨 카드 내부 */
+.weather__main {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+}
+.weather__temp {
+  font-size: var(--t-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.weather__text {
+  font-size: var(--t-body);
+  color: var(--on-surface-2);
+}
+.weather__minmax {
+  font-size: var(--t-body);
+  color: var(--muted);
+}
+.weather__meta {
+  font-size: var(--t-label);
+  color: var(--muted);
+}
+
+/* 환율 카드 내부 */
+.fx-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: 3px 0;
+}
+.fx-row__code {
+  color: var(--muted);
+  font-size: var(--t-label);
+  font-weight: 600;
+}
+.fx-row__val {
+  font-size: var(--t-title);
+  font-weight: 700;
+}
+.fx-row:first-child .fx-row__val {
+  color: var(--on-surface);
+}
+
+/* 뉴스 카드 내부 */
+.news-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.news-list li {
+  display: flex;
+  gap: var(--s2);
+  line-height: 1.4;
+}
+.news-list .dot {
+  color: var(--primary);
+  flex: none;
+}
+.news-list a {
+  color: var(--on-surface-2);
+  text-decoration: none;
+  font-size: 14px;
+}
+.news-list a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.news-source {
+  color: var(--muted);
+  font-size: var(--t-label);
+}
+
+/* 카드 부분 실패 상태 */
+.card--failed .card__body {
+  align-items: flex-start;
+  gap: var(--s3);
+}
+.card__error {
+  color: var(--muted);
+  font-size: 14px;
+}
+.card__error strong {
+  color: var(--on-surface-2);
+  display: block;
+  margin-bottom: var(--s1);
+}
+
+/* ── 푸터 ──────────────────────────────────────────── */
+.footer {
+  margin-top: var(--s8);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--t-label);
+  line-height: 1.7;
+}
+.footer a {
+  color: var(--muted);
+}
+.footer a:hover {
+  color: var(--primary);
+}
+.footer__muted {
+  opacity: 0.8;
+}
+
+/* =====================================================================
+   Skeleton + shimmer (명세 6.3: 스피너 X)
+   ===================================================================== */
+.skel {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-3);
+  border-radius: 8px;
+  height: 16px;
+}
+.skel--line { width: 100%; }
+.skel--line.short { width: 60%; }
+.skel--num {
+  width: 45%;
+  height: 34px;
+  border-radius: 10px;
+}
+.skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--on-surface) 8%, transparent),
+    transparent
+  );
+  animation: shimmer 1.3s infinite;
+}
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* prefers-reduced-motion 존중 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  .skel::after,
+  .btn.is-loading .btn__icon {
+    animation: none !important;
+    transition: none !important;
+  }
+}

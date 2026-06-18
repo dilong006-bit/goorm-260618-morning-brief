@@ -1,0 +1,17 @@
+{
+  "name": "goorm-morning-brief",
+  "version": "1.0.0",
+  "description": "AI 일간 브리핑 어시스턴트 — 날씨+환율+뉴스를 Claude가 한 편의 브리핑으로 합성하는 웹앱 (주입형 RAG)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

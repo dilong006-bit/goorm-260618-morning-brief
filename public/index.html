@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 일간 브리핑 어시스턴트</title>
+    <meta name="description" content="오늘의 날씨·환율·뉴스를 Claude가 한 편의 브리핑으로 합성합니다." />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://api.open-meteo.com" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+    <div class="app">
+      <!-- ── 헤더: 맥락 + 주요 액션 ─────────────────────────── -->
+      <header class="header">
+        <div class="header__context">
+          <span class="header__icon" aria-hidden="true">☀️</span>
+          <div>
+            <p class="header__date" id="header-date">브리핑 불러오는 중…</p>
+            <p class="header__sub">
+              <label class="city-field">
+                <span class="visually-hidden">도시</span>
+                <input
+                  id="city-input"
+                  class="city-input"
+                  type="text"
+                  value="서울"
+                  autocomplete="off"
+                  aria-label="도시 이름"
+                  placeholder="도시 (예: 서울)"
+                />
+              </label>
+              <span class="header__app">· AI 일간 브리핑</span>
+            </p>
+          </div>
+        </div>
+        <button id="refresh-btn" class="btn btn--primary" type="button">
+          <span class="btn__icon" aria-hidden="true">↻</span>
+          <span>다시 생성</span>
+        </button>
+      </header>
+
+      <main id="main" class="main">
+        <!-- ── 전체 에러 배너 ──────────────────────────────── -->
+        <div id="error-banner" class="error-banner" role="alert" hidden>
+          <span id="error-banner-msg"></span>
+          <button class="btn btn--ghost" type="button" data-retry>다시 시도</button>
+        </div>
+
+        <!-- ── 히어로: AI 브리핑 (위계 최상위) ──────────────── -->
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero__label">
+            <span class="badge" id="brief-model">AI 브리핑</span>
+            <span class="hero__updated" id="hero-updated"></span>
+          </div>
+          <h1 id="hero-title" class="visually-hidden">오늘의 AI 브리핑</h1>
+          <div id="hero-body" class="hero__body">
+            <!-- skeleton -->
+            <div class="skel skel--line"></div>
+            <div class="skel skel--line"></div>
+            <div class="skel skel--line short"></div>
+          </div>
+        </section>
+
+        <!-- ── 원본 데이터 3카드 ──────────────────────────── -->
+        <section class="cards" aria-label="원본 데이터">
+          <!-- 날씨 -->
+          <article class="card" id="card-weather" data-card="weather">
+            <header class="card__head">
+              <span class="card__icon" aria-hidden="true">🌤️</span>
+              <h2 class="card__title">날씨</h2>
+            </header>
+            <div class="card__body">
+              <div class="skel skel--num"></div>
+              <div class="skel skel--line short"></div>
+            </div>
+          </article>
+
+          <!-- 환율 -->
+          <article class="card" id="card-fx" data-card="fx">
+            <header class="card__head">
+              <span class="card__icon" aria-hidden="true">💱</span>
+              <h2 class="card__title">환율 <span class="card__sub">USD 기준</span></h2>
+            </header>
+            <div class="card__body">
+              <div class="skel skel--num"></div>
+              <div class="skel skel--line short"></div>
+            </div>
+          </article>
+
+          <!-- 뉴스 -->
+          <article class="card" id="card-news" data-card="news">
+            <header class="card__head">
+              <span class="card__icon" aria-hidden="true">📰</span>
+              <h2 class="card__title">헤드라인</h2>
+            </header>
+            <div class="card__body">
+              <div class="skel skel--line"></div>
+              <div class="skel skel--line"></div>
+              <div class="skel skel--line short"></div>
+            </div>
+          </article>
+        </section>
+      </main>
+
+      <!-- ── 출처 표기 (명세 8) ─────────────────────────── -->
+      <footer class="footer">
+        <p>
+          데이터 출처 ·
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (날씨, CC BY 4.0) ·
+          <a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener">ExchangeRate-API</a> (환율) ·
+          <a href="https://news.google.com/" target="_blank" rel="noopener">Google News</a> (헤드라인)
+        </p>
+        <p class="footer__muted">브리핑 생성: Anthropic Claude · 주입형 RAG 데모</p>
+      </footer>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
