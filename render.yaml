@@ -1,0 +1,18 @@
+# Render Blueprint — 이 파일이 있으면 Render가 자동으로 웹 서비스를 구성합니다.
+# 대시보드에서 New ▸ Blueprint 로 이 리포지토리를 연결하면 됩니다.
+services:
+  - type: web
+    name: goorm-morning-brief
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      # 비밀 키 — 리포에 저장하지 않고 Render 대시보드에서 직접 입력(sync:false)
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: CLAUDE_MODEL
+        value: claude-haiku-4-5-20251001
+      - key: DEFAULT_CITY
+        value: 서울

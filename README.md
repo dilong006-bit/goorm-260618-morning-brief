@@ -85,6 +85,18 @@ npm start
 | `public/app.js` | `/api/briefing` 호출, 상태(loading/부분실패/error) 렌더 |
 | `.env` | 키 보관 (git 제외) |
 
+## 배포 (Render)
+
+> **GitHub Pages 불가** — 이 앱은 키를 보관하고 API를 호출하는 백엔드(`server.js`)가 필요합니다.
+> Pages는 정적 파일만 호스팅하므로, Node를 실행하는 호스트(Render 등)에 배포해야 동작합니다.
+
+1. [render.com](https://render.com) 가입 → **New ▸ Blueprint**
+2. 이 GitHub 리포지토리 연결 → 리포의 `render.yaml`을 자동 인식
+3. 배포 직전 환경변수 입력 화면에서 **`ANTHROPIC_API_KEY`** 에 본인 키 붙여넣기 (리포에는 저장되지 않음)
+4. **Apply** → 빌드(`npm install`) + 실행(`npm start`) 후 `https://<이름>.onrender.com` 공개 URL 생성
+
+`PORT`는 Render가 자동 주입하며 서버가 이를 사용합니다(`process.env.PORT`). 무료 플랜은 첫 접속 시 ~50초 콜드스타트가 있을 수 있습니다.
+
 ## UI/UX
 
 - **위계**: AI 브리핑(히어로)이 최상위, 원본 데이터 3카드는 보조.
